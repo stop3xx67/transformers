@@ -1,4 +1,4 @@
-from transformers import AutoTokenizer
+from transformers import AutoTokenizer, AutoModel
 import torch
 
 model_name = "distilbert-base-uncased"
@@ -56,3 +56,69 @@ def explain_tokenization(text, tokenizer):
 
 
 explain_tokenization("Transformers are amazing!", tokenizer)
+
+
+model = AutoModel.from_pretrained(model_name)
+model.eval()
+print(model)
+
+text = "This movie was absolutely amazing!"
+tokens = tokenizer(text, return_tensors="pt")
+
+with torch.no_grad():
+    outputs = model(**tokens)
+
+print(type(outputs))
+print(outputs.last_hidden_state.shape)
+
+cls_embedding = outputs.last_hidden_state[:, 0, :]
+print(f'CLS embedding shape: {cls_embedding.shape}')
+print(f'CLS embedding: {cls_embedding[0][:5]}...')
+
+def get_embeddings(texts, tokenizer, model, batch_size=32):
+    all_embeddings = []
+
+    for i in range(0, len(texts), batch_size):
+        batch_texts = texts[i:i+batch_size]
+
+        # Токенизируем (используем функцию из Дня 1)
+        tokens = tokenize_texts(
+                    batch_texts,
+                    )
+
+        # Получаем hidden states
+        with torch.no_grad():
+            outputs = model(**tokens)
+
+        # Извлекаем CLS-токены
+        cls_embeddings = outputs.last_hidden_state[:, 0, :]
+        all_embeddings.append(cls_embeddings.cpu().numpy())
+
+    # Объединяем все батчи
+    import numpy as np
+    return np.vstack(all_embeddings)
+
+reviews = [
+    "This movie was absolutely amazing!",
+    "Terrible movie, waste of time.",
+    "Pretty good, I liked it.",
+    "Boring and too long.",
+] 
+
+embeddings = get_embeddings(reviews, tokenizer, model, batch_size=2)
+print(embeddings.shape)  # ожидается (4, 768)
+
+
+from sklearn.metrics.pairwise import cosine_similarity
+
+def similarity(text1, text2, tokenizer, model):
+    emb = get_embeddings([text1, text2], tokenizer, model)
+    sim = cosine_similarity(emb[0:1], emb[1:2])[0][0]
+    return sim
+
+sim1 = similarity("Great movie!", "Amazing film!", tokenizer, model)
+sim2 = similarity("Great movie!", "Terrible film!", tokenizer, model)
+
+print(f'Сходство похожих: {sim1:.3f}')
+print(f'Сходство разных: {sim2:.3f}')
+
