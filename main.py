@@ -58,7 +58,10 @@ def explain_tokenization(text, tokenizer):
 explain_tokenization("Transformers are amazing!", tokenizer)
 
 
-model = AutoModel.from_pretrained(model_name)
+model = AutoModel.from_pretrained(
+    model_name,
+    attn_implementation="eager",
+)
 model.eval()
 print(model)
 
@@ -121,4 +124,24 @@ sim2 = similarity("Great movie!", "Terrible film!", tokenizer, model)
 
 print(f'Сходство похожих: {sim1:.3f}')
 print(f'Сходство разных: {sim2:.3f}')
+
+
+text = "The amazing movie won many awards"
+tokens = tokenizer(text, return_tensors="pt")
+
+with torch.no_grad():
+    outputs = model(**tokens, output_attentions=True)
+
+words = tokenizer.convert_ids_to_tokens(tokens["input_ids"][0].tolist())
+print(words)
+print("Количество слоёв:", len(outputs.attentions))
+
+first_layer = outputs.attentions[0]
+print("Форма первого слоя:", first_layer.shape)
+
+matrix = first_layer[0, 0]  # первый текст, первая голова
+movie_index = words.index("movie")
+
+for word, weight in zip(words, matrix[movie_index].tolist()):
+    print(f"movie → {word}: {weight:.3f}")
 
