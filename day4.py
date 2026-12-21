@@ -88,23 +88,30 @@ for text, embedding in zip(texts, embeddings):
     print("Размер вектора:", embedding.shape)
     print()
 
+def main():
+    X_train, X_test, y_train, y_test = get_data()
 
-X_train, X_test, y_train, y_test = get_data()
+    X_train_embeddings = get_cls_embeddings(X_train)
+    X_test_embeddings = get_cls_embeddings(X_test)
 
-X_train_embeddings = get_cls_embeddings(X_train)
-X_test_embeddings = get_cls_embeddings(X_test)
+    linreg_model = LogisticRegression(max_iter=1000)
+    linreg_model.fit(X_train_embeddings, y_train)
 
-linreg_model = LogisticRegression(max_iter=1000)
-linreg_model.fit(X_train_embeddings, y_train)
+    import joblib
 
-y_pred = linreg_model.predict(X_test_embeddings)
+    joblib.dump(linreg_model, "baseline_model.pkl")
 
-f1 = f1_score(y_test, y_pred, average='macro')
+    y_pred = linreg_model.predict(X_test_embeddings)
 
-print('Classification_report', classification_report(y_test, y_pred))
-print('F1', f1)
+    f1 = f1_score(y_test, y_pred, average='macro')
 
-with open('baseline_results.txt', 'w', encoding='utf-8') as file:
-    file.write(f"Macro F1: {f1:.4f}\n")
-    file.write(classification_report(y_test, y_pred))
+    print('Classification_report', classification_report(y_test, y_pred))
+    print('F1', f1)
 
+    with open('baseline_results.txt', 'w', encoding='utf-8') as file:
+        file.write(f"Macro F1: {f1:.4f}\n")
+        file.write(classification_report(y_test, y_pred))
+
+
+if __name__ == '__main__':
+    main()

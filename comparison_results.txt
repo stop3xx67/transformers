@@ -1,0 +1,9 @@
+=== Fine-tuned Model ===
+Macro F1: 0.8948
+Accuracy: 0.8948
+
+=== Baseline Model ===
+Macro F1: 0.8173
+Accuracy: 0.8173
+
+F1 Improvement: 9.49%
