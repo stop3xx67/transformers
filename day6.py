@@ -7,6 +7,7 @@ from sklearn.metrics import confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import classification_report, f1_score, accuracy_score
+import pandas as pd
 
 
 model_ft = AutoModelForSequenceClassification.from_pretrained('./fine_tuned_model')
@@ -96,7 +97,7 @@ for i, text in enumerate(test_texts):
 
 
 _, X_test, _, y_test = get_data()
-
+#
 preds_ft_all = predict_fine_tuned(
     X_test,
     model_ft,
@@ -109,7 +110,7 @@ preds_baseline_all = predict_baseline(
     get_cls_embeddings
     )
 
-
+#
 y_pred_ft = [pred["prediction"] for pred in preds_ft_all]
 y_pred_baseline = [pred["prediction"] for pred in preds_baseline_all]
 
@@ -161,3 +162,12 @@ with open('comparison_results.txt', 'w', encoding='utf-8') as f:
     f.write(f'Accuracy: {accuracy_score_baseline:.4f}\n\n')
 
     f.write(f'F1 Improvement: {improvement:.2f}%\n')
+
+
+df_test = pd.DataFrame({
+    'text': X_test,
+    'true_label': y_test,
+    'pred_label': y_pred_ft
+    })
+
+df_test.to_csv('test_predictions.csv', index=False)

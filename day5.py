@@ -133,7 +133,7 @@ def evaluate(model, dataloader, device):
 
 
 
-num_epochs = 5
+num_epochs = 3
 
 for epoch in range(num_epochs):
     train_loss = train_epoch(model, optimizer, train_loader, device)
